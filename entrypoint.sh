@@ -24,9 +24,15 @@ fi
 # 5. Install/refresh OpenCode token-saving tools (ponytail, caveman, rtk)
 ENTRYPOINT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 if [ -x "$ENTRYPOINT_DIR/setup-opencode-tools.sh" ]; then
-    "$ENTRYPOINT_DIR/setup-opencode-tools.sh" || \
+    HOME=/home/node XDG_CONFIG_HOME=/home/node/.config \
+        "$ENTRYPOINT_DIR/setup-opencode-tools.sh" || \
         echo "[entrypoint] OpenCode tool setup failed; continuing without it." >&2
 fi
 
-# Execute the container's default command
-exec "$@"
+# 6. Fix ownership of bind-mounted data left by earlier root runs.
+mkdir -p /home/node/.cache
+chown -R node:node /home/node/.config /home/node/.local /home/node/.claude /home/node/.cache
+
+# 7. Drop root so edits on mounted host directories stay host-user-owned.
+export HOME=/home/node
+exec setpriv --reuid="$(id -u node)" --regid="$(id -g node)" --init-groups -- "$@"

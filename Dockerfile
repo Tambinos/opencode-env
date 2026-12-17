@@ -50,5 +50,10 @@ RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
 # Install OpenCode 2 CLI globally
 RUN npm install -g "@opencode/cli@${OPENCODE_VERSION}"
 
+# Run OpenCode as the unprivileged node user (UID/GID 1000) so files written
+# to bind-mounted host directories stay owned by the host user.
+RUN mkdir -p /home/node/.config/opencode /home/node/.local/share/opencode /home/node/.claude /home/node/.cache \
+    && chown -R node:node /home/node
+
 ENV PONYTAIL_PLUGIN="@dietrichgebert/ponytail@${PONYTAIL_VERSION}"
 ENV CLAUDE_AUTH_PLUGIN="opencode-claude-auth@${CLAUDE_AUTH_VERSION}"
