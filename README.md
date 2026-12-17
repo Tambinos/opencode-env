@@ -166,15 +166,28 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml run --rm openco
 
 ### Bundled OpenCode Tooling
 
-The image ships three token-saving tools and installs them into the sandbox's global OpenCode config on startup:
+The image ships token-saving tools plus Claude subscription auth and installs them into the sandbox's global OpenCode config on startup:
 
 | Tool | What it does | Integration |
 | --- | --- | --- |
 | [Ponytail](https://github.com/DietrichGebert/ponytail) | Reuses existing code and writes the minimum that works | npm plugin (`.opencode` plugin) |
 | [Caveman](https://github.com/JuliusBrussee/caveman) | Terse replies plus compressed tool output | native OpenCode plugin, commands and skills |
 | [RTK](https://github.com/rtk-ai/rtk) | Compresses Bash command output before the agent reads it | global `plugins/rtk.ts` |
+| [opencode-claude-auth](https://github.com/griffinmartin/opencode-claude-auth) | Uses Claude Code subscription login instead of an Anthropic API key | npm plugin (`opencode.jsonc`) |
 
-`setup-opencode-tools.sh` runs from `entrypoint.sh` and is idempotent; the source versions are pinned in the `Dockerfile` (`CAVEMAN_VERSION`, `RTK_VERSION`, `PONYTAIL_VERSION`). After the first boot, restart OpenCode (or the container) so the plugins load. Use `/caveman`, `/ponytail`, and `rtk gain` to verify each one.
+`setup-opencode-tools.sh` runs from `entrypoint.sh` and is idempotent; the source versions are pinned in the `Dockerfile` (`OPENCODE_VERSION`, `CAVEMAN_VERSION`, `RTK_VERSION`, `PONYTAIL_VERSION`, `CLAUDE_AUTH_VERSION`). After the first boot, restart OpenCode (or the container) so the plugins load. Use `/caveman`, `/ponytail`, and `rtk gain` to verify each one.
+
+### Claude Subscription Login
+
+The sandbox includes the Claude Code CLI and the `opencode-claude-auth` plugin, so a Claude Pro, Max, or Team subscription can be used without an Anthropic API key. Claude Code credentials are stored in `./sandbox_data/claude` and persist between runs.
+
+Log in once before starting OpenCode:
+
+```bash
+docker compose run --rm opencode-dev claude auth login
+```
+
+Then start OpenCode. Run `/connect`, choose **Anthropic**, and select **Import Claude Code subscription**. After that, pick an Anthropic model with `/models`.
 
 ---
 

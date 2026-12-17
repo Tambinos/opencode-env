@@ -7,8 +7,9 @@ OPENCODE_DIR="$CONFIG_HOME/opencode"
 PLUGIN_DIR="$OPENCODE_DIR/plugins"
 CAVEMAN_SRC="${CAVEMAN_SRC:-/opt/caveman}"
 RTK_PLUGIN_SRC="${RTK_PLUGIN_SRC:-/opt/opencode-tools/rtk.ts}"
-RTK_VERSION="${RTK_VERSION:-v1.1.0}"
-PONYTAIL_PLUGIN="${PONYTAIL_PLUGIN:-@dietrichgebert/ponytail@5.3.2}"
+RTK_VERSION="${RTK_VERSION:-v1.4.0}"
+PONYTAIL_PLUGIN="${PONYTAIL_PLUGIN:-@dietrichgebert/ponytail@5.4.0}"
+CLAUDE_AUTH_PLUGIN="${CLAUDE_AUTH_PLUGIN:-opencode-claude-auth@3.0.1}"
 
 mkdir -p "$PLUGIN_DIR"
 
@@ -48,3 +49,6 @@ fi
 
 # Ponytail: declared as an npm plugin in opencode.jsonc.
 node "$SCRIPT_DIR/scripts/opencode-add-plugin.mjs" "$OPENCODE_DIR" "$PONYTAIL_PLUGIN"
+
+# Claude subscription auth: reuses Claude Code credentials on this machine.
+node "$SCRIPT_DIR/scripts/opencode-add-plugin.mjs" "$OPENCODE_DIR" "$CLAUDE_AUTH_PLUGIN"

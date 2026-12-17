@@ -25,6 +25,7 @@ services:
           mode: 0555
       - ./sandbox_data/config:/root/.config/opencode:rw
       - ./sandbox_data/share:/root/.local/share/opencode:rw
+      - ./sandbox_data/claude:/root/.claude:rw
     environment:
       - GITHUB_TOKEN=${SANDBOX_GH_TOKEN:-}
       # Optional: set a static web password if you don't want a randomized one on boot

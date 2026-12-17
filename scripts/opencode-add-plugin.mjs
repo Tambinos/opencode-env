@@ -131,13 +131,34 @@ if (!config || typeof config !== "object" || Array.isArray(config)) {
   process.exit(1)
 }
 
-if (!Array.isArray(config.plugin)) config.plugin = []
+if (!Array.isArray(config.plugins)) config.plugins = []
 
-const present = config.plugin.some((entry) =>
-  Array.isArray(entry) ? entry[0] === spec : entry === spec,
-)
+function specOf(entry) {
+  if (Array.isArray(entry)) return entry[0]
+  if (entry && typeof entry === "object") return entry.package
+  return entry
+}
 
-if (present) process.exit(0)
+let changed = false
+
+if (Array.isArray(config.plugin)) {
+  for (const entry of config.plugin) {
+    if (!config.plugins.some((item) => specOf(item) === specOf(entry))) {
+      config.plugins.push(entry)
+    }
+  }
+  delete config.plugin
+  changed = true
+}
+
+const present = config.plugins.some((entry) => specOf(entry) === spec)
+
+if (!present) {
+  config.plugins.push(spec)
+  changed = true
+}
+
+if (!changed) process.exit(0)
 
 fs.mkdirSync(configDir, { recursive: true })
 
@@ -146,6 +167,5 @@ if (fs.existsSync(file) && !fs.existsSync(`${file}.bak`)) {
 }
 
 const mode = fs.existsSync(file) ? fs.statSync(file).mode & 0o777 : 0o644
-config.plugin.push(spec)
 fs.writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`, { mode })
 console.log(`[opencode-tools] enabled ${spec} in ${file}`)

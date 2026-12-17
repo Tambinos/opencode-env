@@ -1,8 +1,11 @@
 FROM node:22-bookworm-slim
 
-ARG CAVEMAN_VERSION=v4.0.1
-ARG RTK_VERSION=v1.1.0
-ARG PONYTAIL_VERSION=5.3.2
+ARG OPENCODE_VERSION=2.6.0
+ARG CAVEMAN_VERSION=v5.1.0
+ARG RTK_VERSION=v1.4.0
+ARG PONYTAIL_VERSION=5.4.0
+ARG CLAUDE_AUTH_VERSION=3.0.1
+ARG CLAUDE_CODE_VERSION=2.1.348
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -41,7 +44,11 @@ RUN mkdir -p /opt/caveman \
 # Caveman CLI (proxy/shrink/browse helpers) needs Node >= 22.13
 RUN npm install -g "@caveman-ai/cli@${CAVEMAN_VERSION#v}"
 
-# Install OpenCode CLI globally (if not already baked into an upstream image)
-RUN npm install -g opencode-ai
+# Install Claude Code CLI so the subscription login is available in the sandbox
+RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+
+# Install OpenCode 2 CLI globally
+RUN npm install -g "@opencode/cli@${OPENCODE_VERSION}"
 
 ENV PONYTAIL_PLUGIN="@dietrichgebert/ponytail@${PONYTAIL_VERSION}"
+ENV CLAUDE_AUTH_PLUGIN="opencode-claude-auth@${CLAUDE_AUTH_VERSION}"
